@@ -25,7 +25,7 @@ for DOTFILE in "$DOTFILES_DIR"/system/.{path,function,function_*,alias,grep,auto
 done
 
 if is-macos; then
-  for DOTFILE in "$DOTFILES_DIR"/system/.{alias,function,mise}.macos; do
+  for DOTFILE in "$DOTFILES_DIR"/system/.{alias,function,mise,keychain}.macos; do
     [ -f "$DOTFILE" ] && . "$DOTFILE"
   done
 fi
@@ -34,4 +34,3 @@ fi
 
 unset CURRENT_SCRIPT SCRIPT_PATH DOTFILE
 export DOTFILES_DIR
-export GH_CS_TOKEN="$(security find-generic-password -s gh-cs-token -a "$USER" -w 2>/dev/null)"

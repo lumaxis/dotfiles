@@ -1,0 +1,4 @@
+# Export tokens kept in the macOS login Keychain. Never put token values in this repo.
+
+# The Copilot app's Codespaces panel reads GH_CS_TOKEN from the environment
+GH_CS_TOKEN="$(security find-generic-password -s gh-cs-token -a "$USER" -w 2>/dev/null)" && export GH_CS_TOKEN
