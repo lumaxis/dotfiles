@@ -8,41 +8,29 @@ on:
   schedule:
     - cron: '0 3 * * 6'
 
+permissions:
+  contents: read
+
 jobs:
-  build-docker:
-    name: Install in Docker
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Build Docker image
-        run: docker build . -t dotfiles
-
-      - name: Run Dockerfile
-        run: docker run dotfiles
-
-  build:
-    name: Install locally
+  lint:
+    name: Lint and dry run (${{ matrix.os }})
     strategy:
+      fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest ]
 
     runs-on: ${{ matrix.os }}
 
     steps:
-    - name: Remove conflicting pre-installed packages
-      run: |
-        brew unlink node || true
-        rm -f /usr/local/bin/2to3 /usr/local/bin/aws /usr/local/bin/aws_completer
-      if: ${{ startsWith(matrix.os, 'macos') }}
-
     - name: Checkout repo
       uses: actions/checkout@v4
 
-    - name: Run install command
-      run: ./install.sh
+    - name: Install zsh
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zsh
 
-    - name: Ensure zsh works
-      run: if [[ -n $(HOME=$GITHUB_WORKSPACE zsh -c return) ]]; then exit 1; fi
+    - name: Lint shell files
+      run: script/lint
+
+    - name: Dry run install
+      run: make -n

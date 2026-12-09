@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# Syntax-check the shell config and run ShellCheck on standalone scripts.
+# Used by CI; safe to run locally (it doesn't install or change anything).
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# Sourced by both bash and zsh
+SHARED=(system/.path system/.function system/.function_* system/.alias system/.grep
+  system/.alias.macos system/.function.macos system/.mise.macos system/.keychain.macos)
+BASH_ONLY=(runcom/.bashrc)
+ZSH_ONLY=(runcom/.zshrc runcom/.zshenv env/.env env/.env.macos system/.prompt system/.oh-my-zsh)
+SCRIPTS=(install.sh remote-install.sh script/codespaces-bootstrap script/lint macos/dock.sh
+  bin/append bin/dotfiles bin/is-executable bin/is-macos bin/is-supported bin/json bin/plistbuddy bin/set-config)
+
+for FILE in "${SHARED[@]}" "${BASH_ONLY[@]}" "${SCRIPTS[@]}" macos/defaults.sh; do
+  bash -n "$FILE"
+done
+
+if command -v zsh >/dev/null 2>&1; then
+  for FILE in "${SHARED[@]}" "${ZSH_ONLY[@]}"; do
+    zsh -n "$FILE"
+  done
+else
+  echo "zsh not installed; skipping zsh syntax checks"
+fi
+
+if command -v shellcheck >/dev/null 2>&1; then
+  # SC1090/SC1091: sourced files are resolved at runtime
+  shellcheck --severity=warning --exclude=SC1090,SC1091 "${SCRIPTS[@]}"
+  shellcheck --severity=warning --exclude=SC1090,SC1091 --shell=bash macos/defaults.sh
+else
+  echo "shellcheck not installed; skipping"
+fi
+
+echo "Lint passed"
