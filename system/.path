@@ -26,6 +26,7 @@ if [ -z "$CODESPACES" ]; then
   prepend-path "/opt/homebrew/sbin"
   prepend-path "$HOME/.githubcli/bin"
   prepend-path "$HOME/.cargo/bin"
+  prepend-path "$HOME/go/bin"
 fi
 
 prepend-path "$DOTFILES_DIR/bin"
