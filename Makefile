@@ -44,6 +44,8 @@ link: stow-$(OS)
 	mkdir -p $(XDG_CONFIG_HOME)
 	stow -t $(HOME) runcom
 	stow -t $(XDG_CONFIG_HOME) config
+	# With ~/.gitconfig present, `git config --global` writes go there, not into this repo
+	touch $(HOME)/.gitconfig
 
 unlink: stow-$(OS)
 	stow --delete -t $(HOME) runcom

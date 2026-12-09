@@ -43,6 +43,8 @@ cd ~/dotfiles
 make
 ```
 
+Shared Git settings live in [config/git](./config/git), which is linked to `~/.config/git`. `make` also creates an untracked `~/.gitconfig` for machine-specific settings such as credential helpers, so `git config --global` writes go there instead of into this repo.
+
 ## Post-install
 
 - `dotfiles dock` (set [Dock items](./macos/dock.sh))
