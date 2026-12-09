@@ -65,7 +65,7 @@ zsh-linux:
 
 change-shell: zsh-$(OS)
 ifndef CI
-	sudo chsh -s $$(which zsh)
+	sudo chsh -s "$$(command -v zsh)" "$$(id -un)"
 endif
 
 ohmyzsh: OH_MY_ZSH_HOME="$(XDG_CONFIG_HOME)/oh-my-zsh"
