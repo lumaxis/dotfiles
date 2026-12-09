@@ -18,8 +18,8 @@ core-linux:
 	is-executable curl || sudo apt-get install -y curl
 	is-executable gcc || sudo apt-get install -y build-essential
 	is-executable git || sudo apt-get install -y git
-	is-executable locales || sudo apt-get install -y locales
-	sudo sh -c "echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen"
+	dpkg -s locales >/dev/null 2>&1 || sudo apt-get install -y locales
+	grep -qx 'en_US.UTF-8 UTF-8' /etc/locale.gen || sudo sh -c "echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen"
 	sudo locale-gen
 
 stow-macos: brew
@@ -31,20 +31,20 @@ stow-linux: core-linux
 sudo:
 ifndef CI
 	sudo -v
-	while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+	while true; do sudo -n true; sleep 60; kill -0 "$$PPID" || exit; done 2>/dev/null &
 endif
 
 packages-macos: ohmyzsh brew-packages node-packages gems python-packages
 
 packages-linux: ohmyzsh
-	export FORCE=1; curl -fsSL https://starship.rs/install.sh | sh
+	is-executable starship || (export FORCE=1; curl -fsSL https://starship.rs/install.sh | sh)
 
+# ~/.gitconfig is created so `git config --global` writes go there, not into this repo
 link: stow-$(OS)
 	for FILE in $$(\ls -A runcom); do if [ -f $(HOME)/$$FILE -a ! -h $(HOME)/$$FILE ]; then mv -v $(HOME)/$$FILE{,.bak}; fi; done
 	mkdir -p $(XDG_CONFIG_HOME)
 	stow -t $(HOME) runcom
 	stow -t $(XDG_CONFIG_HOME) config
-	# With ~/.gitconfig present, `git config --global` writes go there, not into this repo
 	touch $(HOME)/.gitconfig
 
 unlink: stow-$(OS)
@@ -101,7 +101,7 @@ python-packages: brew
 	pip3 install -q $(shell cat install/pipfile)
 
 mackup: link
-	ln -s ~/.config/mackup/.mackup ~
+	ln -sfn ~/.config/mackup/.mackup ~/.mackup
 
 test:
 	bats test/*.bats

@@ -12,7 +12,11 @@ is_executable() {
 }
 
 if is_executable "git"; then
-  CMD="git clone $SOURCE $TARGET"
+  if [ -d "$TARGET/.git" ]; then
+    CMD="git -C \"$TARGET\" pull --ff-only"
+  else
+    CMD="git clone $SOURCE \"$TARGET\""
+  fi
 elif is_executable "curl"; then
   CMD="curl -#L $TARBALL | $TAR_CMD"
 elif is_executable "wget"; then

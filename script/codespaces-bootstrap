@@ -11,5 +11,6 @@ then
 fi
 
 # Install some developer tools and setup Linux how I like it
+sudo apt-get update
 sudo apt-get install -y \
   zsh-autosuggestions
