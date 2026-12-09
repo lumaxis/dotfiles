@@ -9,7 +9,7 @@ prepend-path() {
 # Do not read PATH via getconf in a GitHub Codespace
 
 if [ -z "$CODESPACES" ]; then
-  "$DOTFILES_DIR"/bin/is-executable getconf && PATH=$($(command -v getconf) PATH)
+  command -v getconf >/dev/null 2>&1 && PATH=$(getconf PATH)
 fi
 
 # Prepend new items to path (if directory exists)
@@ -34,9 +34,23 @@ fi
 
 prepend-path "$DOTFILES_DIR/bin"
 
-if ! is-macos; then
-  test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
-  test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+case "$OSTYPE" in
+  darwin*) ;;
+  *)
+    test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
+    test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    ;;
+esac
+
+# Locate Homebrew once so other files don't need to run `brew --prefix`
+if [ -z "$HOMEBREW_PREFIX" ]; then
+  for HOMEBREW_DIR in /opt/homebrew /usr/local; do
+    if [ -x "$HOMEBREW_DIR/bin/brew" ]; then
+      export HOMEBREW_PREFIX="$HOMEBREW_DIR"
+      break
+    fi
+  done
+  unset HOMEBREW_DIR
 fi
 
 # Remove duplicates (preserving prepended items)

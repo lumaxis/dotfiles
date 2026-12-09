@@ -1,3 +1,5 @@
-# mise
+# Activate mise in bash (zsh uses the oh-my-zsh mise plugin instead)
 
-eval "$(mise activate zsh)"
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+fi

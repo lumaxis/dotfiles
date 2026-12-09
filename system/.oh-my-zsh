@@ -66,6 +66,11 @@ if [ -z "$CODESPACES" ]; then
   plugins+=(mise)
 fi
 
-is-executable tmux && plugins+=(tmux)
+command -v tmux >/dev/null 2>&1 && plugins+=(tmux)
+
+# Add Homebrew completions before oh-my-zsh runs compinit
+if [ -n "$HOMEBREW_PREFIX" ] && [ -d "$HOMEBREW_PREFIX/share/zsh/site-functions" ]; then
+  fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+fi
 
 source $ZSH/oh-my-zsh.sh

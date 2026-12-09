@@ -3,12 +3,12 @@
 [ -z "$PS1" ] && return
 
 # Source the dotfiles (order matters)
-for DOTFILE in "$DOTFILES_DIR"/system/.{path,function,function_*,alias,grep,prompt,autojump,oh-my-zsh,completion}; do
+for DOTFILE in "$DOTFILES_DIR"/system/.{path,function,function_*,alias,grep,prompt,oh-my-zsh}; do
   [ -f "$DOTFILE" ] && . "$DOTFILE"
 done
 
 if is-macos; then
-  for DOTFILE in "$DOTFILES_DIR"/system/.{alias,function,mise,keychain}.macos; do
+  for DOTFILE in "$DOTFILES_DIR"/system/.{alias,function,keychain}.macos; do
     [ -f "$DOTFILE" ] && . "$DOTFILE"
   done
 fi

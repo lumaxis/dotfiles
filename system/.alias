@@ -11,15 +11,6 @@ alias rsync="rsync -vh"
 alias json="json -c"
 alias psgrep="psgrep -i"
 
-# Global aliases
-
-if is-supported "alias -g"; then
-  alias -g G="| grep -i"
-  alias -g H="| head"
-  alias -g T="| tail"
-  alias -g L="| less"
-fi
-
 # List declared aliases, functions, paths
 
 alias aliases="alias | sed 's/=.*//'"
@@ -28,17 +19,24 @@ alias paths='echo -e ${PATH//:/\\n}'
 
 # Directory listing/traversal
 
-LS_COLORS=$(is-supported "ls --color" --color -G)
-LS_TIMESTYLEISO=$(is-supported "ls --time-style=long-iso" --time-style=long-iso)
-LS_GROUPDIRSFIRST=$(is-supported "ls --group-directories-first" --group-directories-first)
+# Detect ls flags with as few subprocesses as possible (GNU ls has --version)
+if ls --version >/dev/null 2>&1; then
+  LS_COLOR_FLAG="--color"
+  LS_TIMESTYLEISO="--time-style=long-iso"
+  LS_GROUPDIRSFIRST="--group-directories-first"
+else
+  if ls --color -d . >/dev/null 2>&1; then LS_COLOR_FLAG="--color"; else LS_COLOR_FLAG="-G"; fi
+  LS_TIMESTYLEISO=""
+  LS_GROUPDIRSFIRST=""
+fi
 
-alias l="ls -lahA $LS_COLORS $LS_TIMESTYLEISO $LS_GROUPDIRSFIRST"
-alias ll="ls -lA $LS_COLORS"
-alias lt="ls -lhAtr $LS_COLORS $LS_TIMESTYLEISO $LS_GROUPDIRSFIRST"
-alias ld="ls -ld $LS_COLORS */"
+alias l="ls -lahA $LS_COLOR_FLAG $LS_TIMESTYLEISO $LS_GROUPDIRSFIRST"
+alias ll="ls -lA $LS_COLOR_FLAG"
+alias lt="ls -lhAtr $LS_COLOR_FLAG $LS_TIMESTYLEISO $LS_GROUPDIRSFIRST"
+alias ld="ls -ld $LS_COLOR_FLAG */"
 alias lpm="stat -c '%a %n' *"
 
-unset LS_COLORS LS_TIMESTYLEISO LS_GROUPDIRSFIRST
+unset LS_COLOR_FLAG LS_TIMESTYLEISO LS_GROUPDIRSFIRST
 
 alias ..="cd .."
 alias ...="cd ../.."
@@ -58,7 +56,7 @@ alias sshconfig='$EDITOR ~/.ssh/config'
 alias zshconfig='$EDITOR ~/.zshrc'
 
 # VS Code
-if is-executable code-insiders; then
+if command -v code-insiders >/dev/null 2>&1; then
   alias code="code-insiders"
 fi
 

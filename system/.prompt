@@ -1,12 +1,18 @@
+# Look for zsh plugins from Homebrew or the system package manager (e.g. apt in Codespaces)
+ZSH_PLUGIN_DIRS=(${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share} /usr/share)
+
 # Setup zsh-syntax-highlighting
-if is-executable brew; then
-  ZSH_SYNTAX_HIGHLIGHTING_FILE=$(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+for ZSH_PLUGIN_DIR in $ZSH_PLUGIN_DIRS; do
+  ZSH_SYNTAX_HIGHLIGHTING_FILE=$ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
   if [[ -f $ZSH_SYNTAX_HIGHLIGHTING_FILE ]]; then
     source $ZSH_SYNTAX_HIGHLIGHTING_FILE
+    break
   fi
+done
 
-  # Setup zsh-autosuggestions
-  ZSH_AUTOSUGGEST_FILE=$(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Setup zsh-autosuggestions
+for ZSH_PLUGIN_DIR in $ZSH_PLUGIN_DIRS; do
+  ZSH_AUTOSUGGEST_FILE=$ZSH_PLUGIN_DIR/zsh-autosuggestions/zsh-autosuggestions.zsh
   if [[ -f $ZSH_AUTOSUGGEST_FILE ]]; then
     ZSH_AUTOSUGGEST_STRATEGY=(match_prev_cmd history)
     ZSH_AUTOSUGGEST_USE_ASYNC=true
@@ -28,8 +34,13 @@ if is-executable brew; then
 
     # https://github.com/zsh-users/zsh-autosuggestions/issues/351
     ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(bracketed-paste)
+    break
   fi
-fi
+done
+
+unset ZSH_PLUGIN_DIRS ZSH_PLUGIN_DIR
 
 # Setup Starship
-eval "$(starship init zsh)"
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi

@@ -1,21 +1,12 @@
-# Tell grep to highlight matches
+# Highlight matches and skip VCS folders (one probe instead of a subprocess per feature)
 
-if is-supported "grep --color a <<< a"; then
-  GREP_OPTIONS+=" --color=auto"
+if echo | grep --color=auto --exclude-dir=.git '' >/dev/null 2>&1; then
+  alias grep="grep --color=auto --exclude-dir=.cvs --exclude-dir=.git --exclude-dir=.hg --exclude-dir=.svn"
 fi
 
-# Avoid VCS folders
+# GNU grep (Linux/Codespaces) reads GREP_COLORS and warns about GREP_COLOR; BSD grep on macOS reads GREP_COLOR
 
-if is-supported "echo | grep --exclude-dir=.cvs ''"; then
-  for PATTERN in .cvs .git .hg .svn; do
-    GREP_OPTIONS+=" --exclude-dir=$PATTERN"
-  done
-elif is-supported "echo | grep --exclude=.cvs ''"; then
-  for PATTERN in .cvs .git .hg .svn; do
-    GREP_OPTIONS+=" --exclude=$PATTERN"
-  done
-fi
-
-unset PATTERN
-alias grep="grep $GREP_OPTIONS"
-export GREP_COLOR='1;32'
+export GREP_COLORS='mt=1;32'
+case "$OSTYPE" in
+  darwin*) export GREP_COLOR='1;32' ;;
+esac
