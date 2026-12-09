@@ -16,3 +16,5 @@ fi
 # Clean up
 
 unset READLINK CURRENT_SCRIPT SCRIPT_PATH DOTFILE EXTRAFILE
+
+export GH_CS_TOKEN="$(security find-generic-password -s gh-cs-token -a "$USER" -w 2>/dev/null)"
