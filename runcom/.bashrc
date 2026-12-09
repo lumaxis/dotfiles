@@ -2,12 +2,11 @@
 
 [ -z "$PS1" ] && return
 
-# Resolve DOTFILES_DIR (assuming ~/.dotfiles on distros without readlink and/or $BASH_SOURCE/$0)
-CURRENT_SCRIPT=$BASH_SOURCE
+# Resolve DOTFILES_DIR from the symlink target (assuming ~/dotfiles where readlink -f is unavailable)
+CURRENT_SCRIPT=${BASH_SOURCE[0]}
 
-if [ -n "$CURRENT_SCRIPT" ] && command -v readlink >/dev/null 2>&1; then
-  SCRIPT_PATH=$(readlink -n "$CURRENT_SCRIPT")
-  DOTFILES_DIR="${PWD}/$(dirname "$(dirname "$SCRIPT_PATH")")"
+if [ -n "$CURRENT_SCRIPT" ] && SCRIPT_PATH=$(readlink -f "$CURRENT_SCRIPT" 2>/dev/null) && [ -n "$SCRIPT_PATH" ]; then
+  DOTFILES_DIR=$(dirname "$(dirname "$SCRIPT_PATH")")
 elif [ -d "$HOME/dotfiles" ]; then
   DOTFILES_DIR="$HOME/dotfiles"
 else
