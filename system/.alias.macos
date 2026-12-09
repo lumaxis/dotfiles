@@ -4,10 +4,7 @@ alias cpwd="pwd|tr -d '\n'|pbcopy"
 
 # Shortcuts
 
-alias gg="$DOTFILES_GIT_GUI"
-
-alias edgebeta="open -a ~/Applications/Microsoft\ Edge\ Beta.app"
-alias firefox="open -a ~/Applications/Firefox.app"
+[ -n "$DOTFILES_GIT_GUI" ] && alias gg="$DOTFILES_GIT_GUI"
 
 # Exclude macOS specific files in ZIP archives
 
@@ -15,7 +12,7 @@ alias zip="zip -x *.DS_Store -x *__MACOSX* -x *.AppleDouble*"
 
 # Open iOS Simulator
 
-alias ios="open /Applications/Xcode.app/Contents/Developer/Applications/iOS\ Simulator.app"
+alias ios="open -a Simulator"
 
 # Flush DNS
 
@@ -24,10 +21,6 @@ alias flushdns="dscacheutil -flushcache && killall -HUP mDNSResponder"
 # Start screen saver
 
 alias afk="open /System/Library/CoreServices/ScreenSaverEngine.app"
-
-# Log off
-
-alias logoff="/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend"
 
 # Quick-Look preview files from the command line
 

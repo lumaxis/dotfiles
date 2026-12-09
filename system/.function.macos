@@ -8,7 +8,9 @@ cdf() {
 
 d() {
   $DOTFILES_IDE "${1:-.}"
-  $DOTFILES_GIT_GUI "${1:-.}"
+  if [ -n "$DOTFILES_GIT_GUI" ]; then
+    $DOTFILES_GIT_GUI "${1:-.}"
+  fi
 }
 
 # Open query in Dash app

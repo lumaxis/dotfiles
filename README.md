@@ -59,7 +59,7 @@ Shared Git settings live in [config/git](./config/git), which is linked to `~/.c
     Commands:
        clean            Clean up caches (brew, gem)
        dock             Apply macOS Dock settings
-       edit             Open dotfiles in IDE (code) and Git GUI (stree)
+       edit             Open dotfiles in IDE (code-insiders) and Git GUI (if DOTFILES_GIT_GUI is set)
        help             This help message
        macos            Apply macOS system defaults
        test             Run tests

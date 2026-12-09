@@ -1,28 +1,43 @@
 #!/bin/sh
 
+# Rebuild the Dock. Apps that aren't installed are skipped instead of leaving a broken entry.
+
 is-executable dockutil || brew install dockutil
 
-dockutil --no-restart --remove all
-dockutil --no-restart --add "/System/Applications/App Store.app"
-dockutil --no-restart --add "/System/Applications/Launchpad.app"
-dockutil --no-restart --add "/Applications/Microsoft Edge Beta.app"
-dockutil --no-restart --add "/Applications/Spark.app"
-dockutil --no-restart --add "$HOME/Applications/Edge Beta App.localized/Outlook.app"
-dockutil --no-restart --add "/Applications/Things3.app"
-dockutil --no-restart --add "/Applications/Fantastical.app"
-dockutil --no-restart --add "/Applications/Spotify.app"
-dockutil --no-restart --add "/System/Applications/TV.app"
-dockutil --no-restart --add "/Applications/Tweetbot.app"
-dockutil --no-restart --add "/Applications/Twitter.app"
-dockutil --no-restart --add "/Applications/Slack.app"
-dockutil --no-restart --add "/Applications/zoom.us.app"
-dockutil --no-restart --add "/Applications/Microsoft Teams.app"
-dockutil --no-restart --add "/Applications/Skype.app"
-dockutil --no-restart --add "/Applications/WhatsApp.app"
-dockutil --no-restart --add "/Applications/Telegram.app"
-dockutil --no-restart --add "/System/Applications/Messages.app"
-dockutil --no-restart --add "/Applications/Visual Studio Code - Insiders.app"
-dockutil --no-restart --add "/Applications/Tower.app"
-dockutil --no-restart --add "/Applications/iTerm.app"
+if is-executable dockutil; then
+  add_app() {
+    if [ -e "$1" ]; then
+      dockutil --no-restart --add "$1"
+    else
+      echo "Skipping $1 (not installed)"
+    fi
+  }
 
-killall Dock
+  dockutil --no-restart --remove all
+  add_app "/System/Applications/App Store.app"
+  add_app "/System/Applications/Apps.app"
+  add_app "/Applications/Safari.app"
+  add_app "/Applications/Microsoft Edge.app"
+  add_app "/Applications/Spark Desktop.app"
+  add_app "/System/Applications/Messages.app"
+  add_app "/System/Applications/Photos.app"
+  add_app "/System/Applications/FaceTime.app"
+  add_app "/System/Applications/Calendar.app"
+  add_app "/System/Applications/Reminders.app"
+  add_app "/System/Applications/Notes.app"
+  add_app "/System/Applications/TV.app"
+  add_app "/Applications/Slack.app"
+  add_app "/Applications/Visual Studio Code - Insiders.app"
+  add_app "/Applications/GitHub Copilot.app"
+  add_app "/Applications/ChatGPT.app"
+  add_app "/Applications/iTerm.app"
+  add_app "/System/Applications/Siri AI.app"
+  add_app "/System/Applications/System Settings.app"
+  add_app "/System/Library/CoreServices/Applications/Feedback Assistant.app"
+
+  unset -f add_app
+  killall Dock
+else
+  echo "dockutil is not available; leaving the Dock unchanged."
+  false
+fi
