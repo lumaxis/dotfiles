@@ -27,6 +27,7 @@ if [ -z "$CODESPACES" ]; then
   prepend-path "$HOME/.githubcli/bin"
   prepend-path "$HOME/.cargo/bin"
   prepend-path "$HOME/go/bin"
+  prepend-path "$HOME/.config/agency/CurrentVersion"
   # uv/uvx shims that route through GitHub CFS (gh cfs); must precede /opt/homebrew/bin
   prepend-path "$HOME/.local/share/cfs-shims/bin"
 fi
