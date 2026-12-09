@@ -1,2 +1,4 @@
+[core]
+	editor = code --wait
 [gpg]
 	format = openpgp

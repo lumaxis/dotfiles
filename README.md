@@ -12,7 +12,7 @@ It targets macOS systems, but it should work on \*nix as well (with `apt-get`).
 - Latest Ruby (packages: [Gemfile](./install/Gemfile))
 - Latest Git, Bash 4, Python 3, GNU coreutils, curl
 - [Mackup](https://github.com/lra/mackup) (sync application settings)
-- `$EDITOR` (and Git editor) is [VS Code](https://code.visualstudio.com/)
+- `$EDITOR` (and Git editor) is [VS Code Insiders](https://code.visualstudio.com/insiders/) on macOS and VS Code in Codespaces
 
 ## Install
 
