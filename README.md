@@ -6,11 +6,9 @@ It targets macOS systems, but it should work on \*nix as well (with `apt-get`).
 
 ## Package overview
 
-- [Homebrew](https://brew.sh) (packages: [Brewfile](./install/Brewfile))
-- [homebrew-cask](https://caskroom.github.io) (packages: [Brewfile](./install/Brewfile))
-- [Node.js + npm LTS](https://nodejs.org/en/download/) (packages: [npmfile](./install/npmfile))
-- Latest Ruby (packages: [Gemfile](./install/Gemfile))
-- Latest Git, Bash 4, Python 3, GNU coreutils, curl
+- [Homebrew](https://brew.sh) formulae, casks, VS Code extensions, and Go/uv tools (packages: [Brewfile](./install/Brewfile), plus an untracked `install/Brewfile.local` for machine-specific ones)
+- [Node.js + npm LTS](https://nodejs.org/en/download/) via mise (packages: [npmfile](./install/npmfile))
+- Latest Ruby (via [mise](https://mise.jdx.dev))
 - [Mackup](https://github.com/lra/mackup) (sync application settings)
 - `$EDITOR` (and Git editor) is [VS Code Insiders](https://code.visualstudio.com/insiders/) on macOS and VS Code in Codespaces
 

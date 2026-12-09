@@ -34,7 +34,7 @@ ifndef CI
 	while true; do sudo -n true; sleep 60; kill -0 "$$PPID" || exit; done 2>/dev/null &
 endif
 
-packages-macos: ohmyzsh brew-packages node-packages gems python-packages
+packages-macos: ohmyzsh brew-packages node-packages
 
 packages-linux: ohmyzsh
 	is-executable starship || (export FORCE=1; curl -fsSL https://starship.rs/install.sh | sh)
@@ -87,18 +87,10 @@ ruby: mise-ruby
 
 brew-packages: brew
 	brew bundle --file=$(DOTFILES_DIR)/install/Brewfile
-
-apps: brew
-	for EXT in $$(cat install/Codefile); do code --install-extension $$EXT; done
+	[ ! -f $(DOTFILES_DIR)/install/Brewfile.local ] || brew bundle --file=$(DOTFILES_DIR)/install/Brewfile.local
 
 node-packages: node
 	eval "$$(mise env)" && npm install -g $(shell cat install/npmfile)
-
-gems: ruby
-	eval "$$(mise env)" && gem install -N $(shell cat install/Gemfile)
-
-python-packages: brew
-	pip3 install -q $(shell cat install/pipfile)
 
 mackup: link
 	ln -sfn ~/.config/mackup/.mackup ~/.mackup

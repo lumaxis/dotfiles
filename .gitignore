@@ -1,2 +1,5 @@
 # General
 .DS_Store
+
+# Machine-local packages (e.g. work tools)
+install/Brewfile.local
