@@ -35,7 +35,10 @@ fi
 prepend-path "$DOTFILES_DIR/bin"
 
 case "$OSTYPE" in
-  darwin*) ;;
+  darwin*)
+    # macOS-only command wrappers (see macos/bin/op)
+    prepend-path "$DOTFILES_DIR/macos/bin"
+    ;;
   *)
     test -d ~/.linuxbrew && eval "$(~/.linuxbrew/bin/brew shellenv)"
     test -d /home/linuxbrew/.linuxbrew && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"

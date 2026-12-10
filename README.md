@@ -50,6 +50,7 @@ Shared Git settings live in [config/git](./config/git), which is linked to `~/.c
 - Mackup
   - Log in to iCloud (and wait until synced!)
   - `mackup restore`
+- Optional: list the `op` calls that should run as a 1Password service account in an untracked `~/.config/op-service-account.conf` (format in [macos/bin/op](./macos/bin/op)). Matching calls read the token from the login Keychain; all other `op` calls use the desktop app as usual.
 
 ## The `dotfiles` command
 

@@ -12,7 +12,7 @@ SHARED=(system/.path system/.function system/.function_* system/.alias system/.g
   system/.alias.macos system/.function.macos system/.mise.macos system/.keychain.macos)
 BASH_ONLY=(runcom/.bashrc)
 ZSH_ONLY=(runcom/.zshrc runcom/.zshenv env/.env env/.env.macos system/.prompt system/.oh-my-zsh)
-SCRIPTS=(install.sh remote-install.sh script/codespaces-bootstrap script/lint macos/dock.sh
+SCRIPTS=(install.sh remote-install.sh script/codespaces-bootstrap script/lint macos/dock.sh macos/bin/op
   bin/append bin/dotfiles bin/is-executable bin/is-macos bin/is-supported bin/json bin/plistbuddy bin/set-config)
 
 for FILE in "${SHARED[@]}" "${BASH_ONLY[@]}" "${SCRIPTS[@]}" macos/defaults.sh; do

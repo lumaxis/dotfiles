@@ -1,0 +1,130 @@
+#!/bin/bash
+#
+# op: 1Password CLI wrapper (macOS only; system/.path puts it on PATH)
+#
+# Runs selected op calls as a 1Password service account, so they don't wait
+# for desktop-app authorization. The token is read from the login Keychain for
+# each matching call and is never exported globally. The matching calls are set
+# in an untracked config file, so this repo doesn't list local paths or vaults:
+#
+#   ~/.config/op-service-account.conf
+#     keychain-service <service name of the Keychain item holding the token>
+#     env-file <glob>  # `op run`: every --env-file (absolute path) must match
+#     ref <glob>       # `op read`: the secret reference must match
+#
+# Everything else, and any call that already sets OP_SERVICE_ACCOUNT_TOKEN,
+# goes to the real op unchanged.
+
+SELF=${BASH_SOURCE[0]}
+CONF=${OP_SERVICE_ACCOUNT_CONF:-${XDG_CONFIG_HOME:-$HOME/.config}/op-service-account.conf}
+
+find_real_op() {
+  local dir IFS=:
+  for dir in $PATH; do
+    if [ -n "$dir" ] && [ -x "$dir/op" ] && [ ! -d "$dir/op" ] && [ ! "$dir/op" -ef "$SELF" ]; then
+      REAL_OP="$dir/op"
+      return 0
+    fi
+  done
+  return 1
+}
+
+matches_any() {
+  local value=$1 pattern
+  shift
+  for pattern in "$@"; do
+    # shellcheck disable=SC2053 # Glob match on purpose
+    [[ $value == $pattern ]] && return 0
+  done
+  return 1
+}
+
+env_files_in_scope() {
+  local arg file next=0 count=0
+  [ ${#ENV_FILE_GLOBS[@]} -gt 0 ] || return 1
+  for arg in "$@"; do
+    if [ $next -eq 1 ]; then
+      file=$arg
+      next=0
+    else
+      case $arg in
+        --) break ;;
+        --env-file=*) file=${arg#--env-file=} ;;
+        --env-file) next=1; continue ;;
+        *) continue ;;
+      esac
+    fi
+    case $file in
+      /*) ;;
+      *) file=$PWD/$file ;;
+    esac
+    matches_any "$file" "${ENV_FILE_GLOBS[@]}" || return 1
+    count=$((count + 1))
+  done
+  [ $count -gt 0 ]
+}
+
+refs_in_scope() {
+  local arg count=0
+  [ ${#REF_GLOBS[@]} -gt 0 ] || return 1
+  for arg in "$@"; do
+    case $arg in
+      op://*)
+        matches_any "$arg" "${REF_GLOBS[@]}" || return 1
+        count=$((count + 1))
+        ;;
+    esac
+  done
+  [ $count -gt 0 ]
+}
+
+uses_service_account() {
+  local key value arg sub="" skip=0
+  [ -z "$OP_SERVICE_ACCOUNT_TOKEN" ] && [ -r "$CONF" ] && [ -x /usr/bin/security ] || return 1
+
+  KEYCHAIN_SERVICE=""
+  ENV_FILE_GLOBS=()
+  REF_GLOBS=()
+  while read -r key value || [ -n "$key" ]; do
+    case $key in
+      keychain-service) KEYCHAIN_SERVICE=$value ;;
+      env-file) ENV_FILE_GLOBS+=("$value") ;;
+      ref) REF_GLOBS+=("$value") ;;
+    esac
+  done < "$CONF"
+  [ -n "$KEYCHAIN_SERVICE" ] || return 1
+
+  # The subcommand is the first argument that isn't a global flag or its value
+  for arg in "$@"; do
+    if [ $skip -eq 1 ]; then
+      skip=0
+      continue
+    fi
+    case $arg in
+      --account|--config|--encoding|--format|--session) skip=1 ;;
+      -*) ;;
+      *) sub=$arg; break ;;
+    esac
+  done
+
+  case $sub in
+    run) env_files_in_scope "$@" ;;
+    read) refs_in_scope "$@" ;;
+    *) return 1 ;;
+  esac
+}
+
+if ! find_real_op; then
+  echo "op: command not found" >&2
+  exit 127
+fi
+
+if uses_service_account "$@"; then
+  TOKEN=$(/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "${USER:-$(id -un)}" -w 2>/dev/null)
+  if [ -n "$TOKEN" ]; then
+    export OP_SERVICE_ACCOUNT_TOKEN="$TOKEN"
+  fi
+  unset TOKEN
+fi
+
+exec "$REAL_OP" "$@"
